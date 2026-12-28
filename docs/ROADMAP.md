@@ -1,56 +1,107 @@
 # Gym Tracker — Roadmap do MVP (faseado)
 
-> Cada fase termina com a funcionalidade **implantada no AKS de dev** e testada.
+> Cada fase tem duas frentes: **API** (Spring Boot) e **App** (Android). A fase termina quando a funcionalidade
+> está testada nas duas frentes e o app a usa de ponta a ponta no **emulador Android contra a API local**.
+> O deploy no AKS de dev acompanha as fases assim que o ambiente Azure for provisionado.
 > Referências: [ESPECIFICACAO.md](ESPECIFICACAO.md) · [INFRAESTRUTURA.md](INFRAESTRUTURA.md)
 
-## Fase 0 — Fundação · 🟡 código pronto, falta provisionar no Azure
+| Fase | API | App Android |
+|------|-----|-------------|
+| 0 — Fundação | ✅ código pronto (falta provisionar no Azure) | ⬜ a fazer |
+| 1 — Catálogo de exercícios | ✅ concluída | ⬜ a fazer (**próximo passo**) |
+| 2 — Planejamento de treinos | ⬜ | ⬜ |
+| 3 — Registro de execução | ⬜ | ⬜ |
+| 4 — Histórico e evolução | ⬜ | ⬜ |
+| 5 — Dashboard e estatísticas | ⬜ | ⬜ |
 
-**Entregas**
-- Repositório git, estrutura de pastas (`backend/`, `infra/`, `docs/`).
+## Fase 0 — Fundação
+
+**API**
+- Repositório git, estrutura de pastas (`backend/`, `android/`, `infra/`, `docs/`).
 - Projeto Spring Boot: Actuator, Flyway, JPA, springdoc, tratamento de erros RFC 9457, segurança básica.
 - `docker compose` local com PostgreSQL; Testcontainers configurado.
 - Terraform: bootstrap do state + RG, VNet, ACR, AKS, PostgreSQL, budget.
 - Dockerfile + manifests Kustomize; primeiro deploy de um `/actuator/health` no AKS.
+- Perfil `local` passa a usar a **porta 8081** (a 8080 da máquina de desenvolvimento já está ocupada por outro projeto), que é o endereço fixo usado pelo app no emulador.
 
-**Pronto quando:** `terraform apply` sobe o ambiente do zero e a API responde healthcheck via ingress.
+**App**
+- Projeto em `android/`: Kotlin, Jetpack Compose (Material 3), Gradle com version catalog (ver [ESPECIFICACAO.md §10](ESPECIFICACAO.md#10-app-android)).
+- Camada de rede: Retrofit + OkHttp + kotlinx.serialization, autenticação HTTP Basic por interceptor, leitura dos erros `problem+json`.
+- Variantes de build: `debug` aponta para a API local (`http://10.0.2.2:8081/`) com HTTP liberado só nessa variante; a variante para o AKS de dev fica preparada para quando o ambiente existir.
+- Navegação com barra inferior (Exercícios · Fichas · Treino · Histórico · Dashboard), com abas ainda vazias.
+- Tela de status da conexão (chama `/actuator/health` e um endpoint autenticado).
+- CI: job de build e testes unitários do app no GitHub Actions.
 
-## Fase 1 — Catálogo de exercícios (F1) · ✅ concluída localmente (falta deploy no AKS)
+**Pronto quando:** `terraform apply` sobe o ambiente do zero e a API responde healthcheck via ingress; o app roda no emulador `Medium_Phone_API_37.0` e mostra "conectado" contra a API local.
 
+## Fase 1 — Catálogo de exercícios (F1)
+
+**API** ✅
 - Migrations `user_account`, `exercise` + seed de usuário e exercícios básicos.
-- CRUD + filtros + arquivamento; endpoints `/meta/*`.
+- CRUD + filtros + arquivamento/restauração; endpoints `/meta/*`.
 
-**Pronto quando:** F1.1–F1.4 e F1.6 cobertos por testes de integração. (F1.5 é concluído na Fase 4.)
+**App**
+- Lista de exercícios com busca por nome, filtros por grupo muscular e equipamento, paginação infinita.
+- Detalhe do exercício (descrição, instruções; o histórico entra na Fase 4).
+- Formulário de criação e edição com validação, exibindo os erros por campo e o conflito de nome devolvidos pela API.
+- Arquivar e restaurar (filtro "arquivados").
+
+**Pronto quando:** F1.1–F1.4 e F1.6 cobertos por testes de integração (API) e o catálogo pode ser gerenciado inteiramente pelo app no emulador. (F1.5 é concluído na Fase 4.)
 
 ## Fase 2 — Planejamento de treinos (F2)
 
+**API**
 - Migrations `workout_plan`, `plan_exercise`.
 - CRUD de fichas, itens, reordenação, duplicação.
 
-**Pronto quando:** é possível montar fichas A/B/C completas pela API.
+**App**
+- Lista de fichas (A, B, C...) e editor da ficha.
+- Adicionar exercícios a partir do catálogo, editar séries, faixa de repetições e descanso.
+- Reordenar itens arrastando; duplicar e arquivar ficha.
+
+**Pronto quando:** é possível montar fichas A/B/C completas pelo app.
 
 ## Fase 3 — Registro de execução (F3)
 
+**API**
 - Migrations `workout_session`, `session_exercise`, `set_log`.
 - Iniciar/finalizar/cancelar sessão, registrar séries, última carga, descanso planejado, observações.
-- Detecção de PR no registro da série (`newRecords`) — reaproveitada na Fase 4.
+- Detecção de PR no registro da série (`newRecords`), reaproveitada na Fase 4.
 
-**Pronto quando:** um treino completo pode ser executado de ponta a ponta pela API.
-**Dependência:** decidir o front-end (Q1) antes ou durante esta fase.
+**App**
+- Tela "Treino em andamento": iniciar a partir de uma ficha ou livre; exercícios na ordem da ficha.
+- Registro rápido de séries (carga e repetições pré-preenchidas com a última carga utilizada), marcação de aquecimento.
+- Cronômetro de descanso que inicia sozinho ao registrar a série, com notificação e vibração ao terminar, inclusive com o app em segundo plano.
+- Observações por exercício e por sessão; aviso de recorde pessoal; finalizar ou cancelar.
+- Ao abrir o app com uma sessão em andamento, voltar direto para ela.
+
+**Pronto quando:** um treino completo pode ser executado de ponta a ponta pelo app no emulador.
 
 ## Fase 4 — Histórico e evolução (F4)
 
+**API**
 - Histórico paginado, detalhe de sessão, histórico por exercício, comparação, recordes.
 
-**Pronto quando:** F4.1–F4.6 e F1.5 com testes sobre um dataset de exemplo de vários meses.
+**App**
+- Lista de treinos anteriores e detalhe da sessão (séries, volume, duração).
+- Histórico do exercício com gráfico de evolução (carga máxima e 1RM estimado) e lista de recordes.
+- Comparação com a sessão anterior da mesma ficha.
+
+**Pronto quando:** F4.1–F4.6 e F1.5 com testes sobre um dataset de exemplo de vários meses, visíveis no app.
 
 ## Fase 5 — Dashboard e estatísticas (F5)
 
+**API**
 - Endpoints `/stats/*` com agregações SQL, filtros de período e fuso `America/Sao_Paulo`.
 
-**Pronto quando:** F5.1–F5.5 respondem dentro do alvo de performance com dataset de ~5 anos.
+**App**
+- Dashboard com totais, frequência semanal/mensal, volume, evolução de cargas e distribuição por grupo muscular, com seletor de período.
+
+**Pronto quando:** F5.1–F5.5 respondem dentro do alvo de performance com dataset de ~5 anos e o dashboard renderiza no app.
 
 ## Pós-MVP (backlog)
 
-- Front-end (se não entrar antes), autenticação real (Entra ID / OAuth2), multiusuário.
+- Uso offline no app (cache local e sincronização), útil em academias com sinal ruim.
+- Autenticação real (Entra ID / OAuth2), multiusuário; publicação na Play Store.
 - Key Vault / Workload Identity, HTTPS com domínio, Container Insights.
 - Tipos avançados de série (drop-set, bi-set), cardio, exportação CSV, unidades em lb.

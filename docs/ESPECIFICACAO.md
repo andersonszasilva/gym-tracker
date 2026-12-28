@@ -18,7 +18,7 @@ O MVP é entregue em fases, sendo cada fase uma das 5 funcionalidades principais
 
 ### 1.1 Premissas adotadas (aprovadas, ver §9)
 
-- **API-first**: o MVP entrega uma API REST (Spring Boot). O front-end ainda não está definido.
+- **API + app Android**: o MVP entrega uma API REST (Spring Boot) e um app Android nativo, construídos juntos em cada fase (ver §10).
 - **Usuário único no MVP**, mas todas as tabelas de domínio já têm `user_id` para permitir multiusuário depois sem migração dolorosa.
 - **Unidade de carga: kg**, com até 2 casas decimais (ex.: 22,50 kg).
 - O **cronômetro de descanso roda no cliente**; o backend fornece o tempo de descanso planejado e grava os horários das séries.
@@ -273,6 +273,7 @@ gym-tracker/
 │       ├── history/
 │       ├── stats/
 │       └── shared/          # erros, auditoria, config de segurança
+├── android/                 # app Android (ver §10)
 ├── infra/
 │   ├── terraform/           # ver INFRAESTRUTURA.md
 │   └── k8s/                 # manifests (ou Helm/Kustomize)
@@ -286,10 +287,73 @@ Consultas de estatística em SQL nativo/JPQL com projeções (agregações no ba
 
 | # | Tema | Decisão |
 |---|------|---------|
-| D1 | Front-end | API-first. O front-end será decidido antes da Fase 3, que é a que mais depende de UX. |
+| D1 | Front-end | App **Android nativo** (Kotlin + Jetpack Compose), construído junto com a API em cada fase e testado no emulador contra a API local. *(revisada em 2026-12-28; antes: API-first com front-end a decidir)* |
 | D2 | Usuários e login | Usuário único com HTTP Basic no dev. OAuth2/Entra ID e multiusuário ficam para o pós-MVP. |
 | D3 | Build | Gradle (Kotlin DSL) |
 | D4 | CI/CD | GitHub Actions com login OIDC no Azure |
 | D5 | HTTPS e domínio | Não no início: o acesso é pelo IP público do ingress |
 | D6 | Unidade de carga | Só kg no MVP |
 | D7 | Tipos especiais de série (drop-set, bi-set, isometria, cardio) | Fora do MVP |
+
+## 10. App Android
+
+### 10.1 Stack
+
+| Item | Escolha |
+|------|---------|
+| Linguagem / UI | Kotlin · Jetpack Compose · Material 3 |
+| SDK | `compileSdk`/`targetSdk` 37 · `minSdk` 26 (Android 8.0) |
+| Arquitetura | MVVM: tela (Compose) → `ViewModel` (`StateFlow` de estado da tela) → repositório → API |
+| Injeção de dependência | Hilt |
+| Navegação | Navigation Compose, com rotas tipadas |
+| Rede | Retrofit + OkHttp + kotlinx.serialization |
+| Gráficos (Fases 4 e 5) | Vico |
+| Testes | JUnit + Turbine (ViewModels), MockWebServer (repositórios), Compose UI Test (fluxos principais) |
+| Build | Gradle (Kotlin DSL) com version catalog (`gradle/libs.versions.toml`) |
+
+Organização por funcionalidade, espelhando o backend:
+
+```
+android/app/src/main/java/dev/gymtracker/app/
+├── core/        # rede, autenticação, tema, componentes de UI comuns, tratamento de erros
+├── exercise/    # F1
+├── plan/        # F2
+├── session/     # F3
+├── history/     # F4
+└── dashboard/   # F5
+```
+
+### 10.2 Comunicação com a API
+
+| Variante | Base URL | Uso |
+|----------|----------|-----|
+| `debug` | `http://10.0.2.2:8081/` | Emulador → API rodando na máquina (`./gradlew bootRun`). `10.0.2.2` é o endereço do host visto de dentro do emulador. |
+| `dev` (quando o Azure existir) | `http://<IP do ingress>/` | Emulador ou aparelho → AKS de dev |
+
+- **HTTP sem TLS** é liberado apenas na variante `debug`, via `network_security_config` restrita a `10.0.2.2` e `localhost`. As demais variantes exigem HTTPS assim que houver domínio (decisão D5).
+- **Credenciais** (HTTP Basic, decisão D2): no `debug`, `dev`/`dev` (perfil `local` da API) definidas em `local.properties`, que não vai para o git; enviadas por um interceptor do OkHttp. No `dev`, a credencial gerada pelo `k8s-secrets.sh`.
+- **Erros**: respostas `application/problem+json` são convertidas em um tipo de erro único do app. Erros por campo (`errors`) aparecem no formulário; conflitos (`code`, ex.: `exercise-name-taken`) viram mensagens específicas; falha de rede mostra "sem conexão com o servidor" com opção de tentar de novo.
+- **Alternativa**: `adb reverse tcp:8081 tcp:8081` permite usar `http://localhost:8081/` também em um aparelho físico ligado por USB.
+
+### 10.3 Telas por fase
+
+| Fase | Telas |
+|------|-------|
+| 0 | Esqueleto com barra inferior (Exercícios · Fichas · Treino · Histórico · Dashboard) e status da conexão |
+| 1 | Lista com busca e filtros · detalhe · criar/editar · arquivar/restaurar |
+| 2 | Lista de fichas · editor de ficha (adicionar do catálogo, séries/reps/descanso, reordenar arrastando) |
+| 3 | Treino em andamento · registro de série com última carga pré-preenchida · cronômetro de descanso com notificação · finalizar/cancelar |
+| 4 | Histórico de treinos · detalhe da sessão · evolução e recordes por exercício · comparação |
+| 5 | Dashboard com seletor de período |
+
+### 10.4 Requisitos específicos do app
+
+| ID | Requisito |
+|----|-----------|
+| A1 | O cronômetro de descanso continua contando com o app em segundo plano ou a tela desligada, e avisa por notificação e vibração ao terminar. |
+| A2 | Ao abrir o app com uma sessão `IN_PROGRESS`, ele leva direto ao treino em andamento. |
+| A3 | Registrar uma série exige no máximo 2 toques quando carga e repetições são as mesmas da última vez. |
+| A4 | Tema claro e escuro, seguindo o sistema. |
+| A5 | Textos em português (pt-BR); números de carga com vírgula decimal. |
+| A6 | Sem uso offline no MVP: sem conexão, as telas mostram o erro e permitem tentar de novo (offline fica no backlog). |
+

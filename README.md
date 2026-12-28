@@ -11,6 +11,7 @@ Aplicação para planejar, registrar e acompanhar treinos de musculação.
 | Pasta | Conteúdo |
 |-------|----------|
 | `backend/` | API REST: Java 25, Spring Boot 4.2, PostgreSQL, Flyway |
+| `android/` | App Android: Kotlin, Jetpack Compose (a partir da Fase 0 do app) |
 | `infra/terraform/` | Azure: RG, VNet, ACR, AKS, PostgreSQL Flexible Server, budget |
 | `infra/k8s/` | Manifests Kustomize |
 | `infra/scripts/` | Criação de Secrets e deploy |

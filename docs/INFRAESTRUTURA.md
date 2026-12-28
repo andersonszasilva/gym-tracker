@@ -146,3 +146,5 @@ az aks get-credentials -g rg-gymtracker-dev -n aks-gymtracker-dev
 ## 8. Ambiente local
 
 `docker compose` com PostgreSQL 16 para desenvolvimento; perfil Spring `local`. Testes de integração usam Testcontainers — não dependem do Azure.
+
+O app Android roda no emulador (`Medium_Phone_API_37.0`) e acessa a API local em `http://10.0.2.2:8081/`, o endereço do host visto pelo emulador. Detalhes em [ESPECIFICACAO.md §10.2](ESPECIFICACAO.md#102-comunicação-com-a-api).
