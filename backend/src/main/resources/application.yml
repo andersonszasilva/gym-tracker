@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: gymtracker-backend
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # esquema é responsabilidade do Flyway
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  mvc:
+    problemdetails:
+      enabled: true
+  docker:
+    compose:
+      enabled: false              # ligado só no perfil local
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  shutdown: graceful
+  forward-headers-strategy: framework   # atrás do ingress NGINX
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+logging:
+  structured:
+    format:
+      console: ecs                # logs JSON em stdout
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Credenciais da API (HTTP Basic). Sem valor padrão fora do perfil local: a aplicação não sobe sem elas.
+gymtracker:
+  security:
+    username: ${APP_SECURITY_USERNAME}
+    password: ${APP_SECURITY_PASSWORD}
+  timezone: America/Sao_Paulo

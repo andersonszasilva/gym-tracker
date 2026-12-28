@@ -1,0 +1,15 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gymtracker-backend
+spec:
+  ingressClassName: webapprouting.kubernetes.azure.com   # add-on application routing
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gymtracker-backend
+                port: { name: http }

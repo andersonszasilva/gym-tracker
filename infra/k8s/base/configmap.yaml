@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gymtracker-backend
+data:
+  SPRING_PROFILES_ACTIVE: "dev"
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"   # B1ms aceita poucas conexões

@@ -1,0 +1,15 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+backend.hcl
+# .terraform.lock.hcl É versionado (fixa versões dos providers)
+
+# IDE / SO
+.idea/
+.vscode/
+*.iml
+.DS_Store

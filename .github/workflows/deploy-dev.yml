@@ -1,0 +1,33 @@
+# Deploy manual no AKS de dev. Requer (Settings > Secrets and variables > Actions):
+#   secrets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID  (app/identidade com credencial federada OIDC)
+#   vars:    ACR_NAME (ex.: acrgymtrackerdev)
+# A identidade precisa de: AcrPush no ACR e "Azure Kubernetes Service Cluster User Role" + RBAC no cluster.
+name: Deploy dev
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: deploy-dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/setup-kubectl@v4
+      - name: Credenciais do AKS
+        run: az aks get-credentials -g rg-gymtracker-dev -n aks-gymtracker-dev --overwrite-existing
+      - name: Build no ACR + apply
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+        run: ./infra/scripts/deploy.sh "${GITHUB_SHA::7}"

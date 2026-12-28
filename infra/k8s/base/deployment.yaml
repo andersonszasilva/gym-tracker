@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gymtracker-backend
+  labels: { app: gymtracker-backend }
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # 1 nó pequeno + Flyway na inicialização: evita 2 versões simultâneas
+  selector:
+    matchLabels: { app: gymtracker-backend }
+  template:
+    metadata:
+      labels: { app: gymtracker-backend }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: backend
+          image: gymtracker-backend   # substituído pelo kustomize (images:)
+          ports:
+            - { name: http, containerPort: 8080 }
+          envFrom:
+            - configMapRef: { name: gymtracker-backend }
+            - secretRef: { name: gymtracker-db }    # SPRING_DATASOURCE_URL/USERNAME/PASSWORD
+            - secretRef: { name: gymtracker-api }   # APP_SECURITY_USERNAME/PASSWORD
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36   # até 3 min (B2s + JVM fria)
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}

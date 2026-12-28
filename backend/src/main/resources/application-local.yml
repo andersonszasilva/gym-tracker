@@ -1,0 +1,16 @@
+spring:
+  docker:
+    compose:
+      enabled: true
+      file: compose.yaml
+      lifecycle-management: start-only
+
+logging:
+  structured:
+    format:
+      console: ""                 # log legível no terminal
+
+gymtracker:
+  security:
+    username: dev
+    password: dev
