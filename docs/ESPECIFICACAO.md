@@ -45,7 +45,7 @@ O MVP é entregue em fases, sendo cada fase uma das 5 funcionalidades principais
 | F1.1 | Criar, editar, listar e consultar exercícios. |
 | F1.2 | Campos: **nome** (obrigatório, único por usuário), **grupo muscular** (obrigatório), **equipamento** (obrigatório), **descrição** e **instruções** (opcionais). |
 | F1.3 | Filtrar a listagem por grupo muscular, equipamento e busca textual no nome. |
-| F1.4 | Exercícios usados em fichas ou sessões **não são excluídos fisicamente**: são arquivados (`active = false`) para preservar o histórico. |
+| F1.4 | Exercícios **nunca são excluídos fisicamente**: são arquivados (`active = false`) para preservar o histórico, e podem ser restaurados. Um nome arquivado continua reservado. |
 | F1.5 | Histórico individual por exercício: lista das sessões em que o exercício foi executado com as séries realizadas (detalhado em F4). |
 | F1.6 | Carga inicial (seed) com um catálogo básico de exercícios comuns. |
 
@@ -193,11 +193,12 @@ Base: `/api/v1`. Listagens paginadas com `page`, `size`, `sort`.
 ### Exercícios (F1)
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| GET | `/exercises?muscleGroup=&equipment=&q=&active=` | Listar/filtrar |
+| GET | `/exercises?muscleGroup=&equipment=&q=&active=` | Listar/filtrar. `active`: `true` (padrão), `false` ou `all` |
 | POST | `/exercises` | Criar |
 | GET | `/exercises/{id}` | Detalhe |
 | PUT | `/exercises/{id}` | Atualizar |
 | DELETE | `/exercises/{id}` | Arquivar (soft delete) |
+| POST | `/exercises/{id}/restore` | Restaurar um arquivado |
 | GET | `/exercises/{id}/history?from=&to=` | Histórico por sessão (F1.5 / F4.3) |
 | GET | `/exercises/{id}/last-performance` | Séries da última sessão finalizada (F3.5) |
 | GET | `/exercises/{id}/records` | Recordes pessoais (F4.6) |

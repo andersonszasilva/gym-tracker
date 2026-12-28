@@ -12,6 +12,10 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  data:
+    web:
+      pageable:
+        max-page-size: 100
   docker:
     compose:
       enabled: false              # ligado só no perfil local

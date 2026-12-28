@@ -43,11 +43,14 @@ class BackendApplicationTests {
 
 	@Test
 	void credencialValidaPassaPelaSeguranca() {
-		// Ainda não há endpoints de domínio: autenticado, a rota inexistente responde 404 (e não 401).
-		assertThat(mvc.get().uri("/api/v1/exercises").with(r -> {
-			r.addHeader("Authorization", "Basic dGVzdDp0ZXN0"); // test:test
-			return r;
-		})).hasStatus(HttpStatus.NOT_FOUND);
+		assertThat(mvc.get().uri("/api/v1/exercises").header("Authorization", "Basic dGVzdDp0ZXN0")) // test:test
+			.hasStatusOk();
+	}
+
+	@Test
+	void credencialInvalidaRetorna401() {
+		assertThat(mvc.get().uri("/api/v1/exercises").header("Authorization", "Basic dGVzdDplcnJhZGE=")) // test:errada
+			.hasStatus(HttpStatus.UNAUTHORIZED);
 	}
 
 	@Test

@@ -14,7 +14,7 @@
 
 **Pronto quando:** `terraform apply` sobe o ambiente do zero e a API responde healthcheck via ingress.
 
-## Fase 1 — Catálogo de exercícios (F1)
+## Fase 1 — Catálogo de exercícios (F1) · ✅ concluída localmente (falta deploy no AKS)
 
 - Migrations `user_account`, `exercise` + seed de usuário e exercícios básicos.
 - CRUD + filtros + arquivamento; endpoints `/meta/*`.

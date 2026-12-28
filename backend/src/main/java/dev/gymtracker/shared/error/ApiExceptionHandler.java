@@ -3,6 +3,7 @@ package dev.gymtracker.shared.error;
 import java.net.URI;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -32,6 +33,22 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		var pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
 		pd.setType(URI.create(TYPE_BASE + ex.code()));
 		pd.setProperty("code", ex.code());
+		return pd;
+	}
+
+	@ExceptionHandler(BadRequestException.class)
+	ProblemDetail handleBadRequest(BadRequestException ex) {
+		var pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+		pd.setType(URI.create(TYPE_BASE + "bad-request"));
+		return pd;
+	}
+
+	/** Ordenação por propriedade inexistente (ex.: ?sort=foo). */
+	@ExceptionHandler(PropertyReferenceException.class)
+	ProblemDetail handleBadSort(PropertyReferenceException ex) {
+		var pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+				"Campo de ordenação inválido: " + ex.getPropertyName());
+		pd.setType(URI.create(TYPE_BASE + "bad-request"));
 		return pd;
 	}
 
