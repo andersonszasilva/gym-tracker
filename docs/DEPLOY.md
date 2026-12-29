@@ -7,7 +7,7 @@
 - 🤖 **Claude.** Ajustes de código, checagens e leitura de saídas. Comandos que criam recursos só rodam com a sua aprovação.
 
 **Tempo estimado:** 1h30 a 2h na primeira vez, quase tudo esperando a Azure criar os recursos.
-**Custo enquanto estiver no ar:** ≈ US$ 3/dia em Brazil South, pago pelo crédito de US$ 200.
+**Custo enquanto estiver no ar:** ≈ US$ 4,50/dia em Brazil South, pago pelo crédito de US$ 200.
 
 ---
 
@@ -39,7 +39,7 @@
   ```
 - [ ] 👤 **Conferir a cota de vCPU.** São precisos 4: 2 do nó, mais 2 do nó extra que o AKS cria durante atualizações.
   ```bash
-  az vm list-usage --location brazilsouth -o table | grep -Ei "Total Regional vCPUs|Standard BS Family"
+  az vm list-usage --location brazilsouth -o table | grep -Ei "Total Regional vCPUs|Dalsv7"
   ```
   Se o limite for menor que 4, peça aumento no portal (*Cotas* → *Computação*) ou use outra região (ver Problemas comuns).
 - [ ] 👤 **Ver se o nome do ACR está livre.** O nome precisa ser único no mundo:
@@ -73,7 +73,7 @@
   | `subscription_id` | o id anotado na Etapa 2 |
   | `location` | `brazilsouth` |
   | `acr_name` | o nome livre da Etapa 2 |
-  | `budget_amount` | `100`, porque um mês ligado custa ~US$ 89 e o padrão (50) dispararia o alerta logo |
+  | `budget_amount` | `150`, porque um mês ligado custa ~US$ 134 e o padrão (50) dispararia o alerta logo |
   | `budget_contact_emails` | seu e-mail, para os alertas de 50/80/100% |
 - [ ] 👤 **Planejar e revisar:**
   ```bash
@@ -113,17 +113,7 @@
   ```bash
   ./infra/scripts/deploy.sh
   ```
-  O script constrói a imagem no próprio ACR (`az acr build`), aplica os manifests, espera o rollout e mostra o ingress.
-- [ ] **Se o `az acr build` for recusado** (`TasksOperationsNotAllowed`), é porque a Azure às vezes bloqueia o ACR Tasks em assinaturas com crédito gratuito:
-  - 🤖 Eu adiciono ao script a opção de build com o Docker local.
-  - 👤 Até lá, o caminho manual é:
-    ```bash
-    ACR=$(terraform -chdir=infra/terraform/envs/dev output -raw acr_name); TAG=$(git rev-parse --short HEAD)
-    az acr login -n $ACR
-    docker build -t $ACR.azurecr.io/gymtracker-backend:$TAG backend
-    docker push $ACR.azurecr.io/gymtracker-backend:$TAG
-    ```
-    Depois, rode o restante do `deploy.sh`.
+  O script tenta construir a imagem no próprio ACR (`az acr build`). Em assinatura de avaliação esse recurso é bloqueado (`TasksOperationsNotAllowed`), e o script passa sozinho a usar o Docker local, com push para o ACR. Para escolher o caminho, use `BUILDER=docker` ou `BUILDER=acr`. Depois ele reduz o NGINX do ingress para 1 réplica, aplica os manifests, espera o rollout e mostra o ingress.
 - [ ] 👤 **Verificar** (troque `<IP>` e `<senha>`):
   ```bash
   curl -s http://<IP>/actuator/health/readiness                       # {"status":"UP"}
@@ -183,7 +173,7 @@ O workflow [`deploy-dev.yml`](../.github/workflows/deploy-dev.yml) faz o mesmo q
 | Ver o gasto | Portal → *Gerenciamento de Custos* → *Análise de custo* | A Azure atualiza os números com algumas horas de atraso. |
 | **Antes de o crédito vencer**, se não for converter a assinatura | `terraform -chdir=infra/terraform/envs/dev destroy` e depois `terraform -chdir=infra/terraform/bootstrap destroy -var subscription_id=<id>` | Apaga tudo, **inclusive o banco**. Exporte os dados antes, se quiser guardar. |
 
-Se você converter a assinatura para pagamento por uso, o ambiente continua no ar. O custo passa a ser cobrado no cartão: ≈ R$ 524/mês no primeiro ano (ver [CUSTOS.md](CUSTOS.md)).
+Se você converter a assinatura para pagamento por uso, o ambiente continua no ar. O custo passa a ser cobrado no cartão: ≈ R$ 789/mês no primeiro ano (ver [CUSTOS.md](CUSTOS.md)).
 
 ## Problemas comuns
 
@@ -191,9 +181,10 @@ Se você converter a assinatura para pagamento por uso, o ambiente continua no a
 |---------|----------------|-------------|
 | `MissingSubscriptionRegistration` no apply | Provedor de recursos não registrado | Etapa 2, registrar provedores, e rodar o apply de novo. |
 | `QuotaExceeded` / `ErrCode_InsufficientVCPUQuota` | Cota de vCPU baixa na conta de avaliação | Pedir aumento de cota, ou `location = "eastus2"` no tfvars (é mais barato, ver CUSTOS.md). |
+| `The VM size of Standard_B2s is not allowed in your subscription` | Série B bloqueada para AKS na assinatura | Usar um tamanho liberado em `aks_node_vm_size`. O padrão já é `Standard_D2als_v7`. Para listar os tamanhos liberados: `az vm list-skus -l brazilsouth --resource-type virtualMachines --query "[?length(restrictions)==\`0\`].name" -o tsv`. |
 | PostgreSQL: *location is restricted* | Região indisponível para a oferta da assinatura | Tentar `eastus2`. Hoje o módulo usa a mesma região para tudo. |
-| `az acr build` recusado | ACR Tasks bloqueado em crédito gratuito | Build com Docker local (Etapa 7). |
+| `az acr build` recusado (`TasksOperationsNotAllowed`) | ACR Tasks bloqueado em crédito gratuito | O `deploy.sh` usa o Docker local automaticamente (Etapa 7). |
 | Pod em `CrashLoopBackOff` | Secret errado ou banco inacessível | `kubectl -n gymtracker logs deploy/gymtracker-backend --previous`. |
-| Pod `Pending` | Nó sem CPU/memória livre | `kubectl describe pod`. O nó B2s comporta 1 réplica com folga. |
+| Pod `Pending` com `Insufficient cpu` | Os add-ons do AKS reservam ~1,7 das 1,9 vCPU do nó, e o NGINX do ingress vem com 2 réplicas de 500m | O `deploy.sh` já reduz o NGINX para 1 réplica, e o backend reserva só 100m. Para conferir: `kubectl describe node \| sed -n "/Allocated/,/memory/p"`. |
 | App: *CLEARTEXT communication not permitted* | IP da Azure não liberado no network security config | Etapa 8, primeiro item. |
 | App: 401 | Usuário/senha do `local.properties` diferentes do Secret | Ler o Secret: `kubectl -n gymtracker get secret gymtracker-api -o jsonpath='{.data.APP_SECURITY_PASSWORD}' \| base64 -d`. |

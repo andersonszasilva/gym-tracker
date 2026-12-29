@@ -28,7 +28,9 @@ spec:
             - secretRef: { name: gymtracker-db }    # SPRING_DATASOURCE_URL/USERNAME/PASSWORD
             - secretRef: { name: gymtracker-api }   # APP_SECURITY_USERNAME/PASSWORD
           resources:
-            requests: { cpu: 250m, memory: 512Mi }
+            # 100m: os add-ons do AKS já reservam ~1,7 das 1,9 vCPU alocáveis do nó de 2 vCPU.
+            # A reserva só decide onde o pod cabe; o limite de 1 CPU deixa a JVM usar o nó ocioso.
+            requests: { cpu: 100m, memory: 512Mi }
             limits: { cpu: "1", memory: 768Mi }
           startupProbe:
             httpGet: { path: /actuator/health/liveness, port: http }

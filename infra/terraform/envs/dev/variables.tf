@@ -14,8 +14,9 @@ variable "acr_name" {
 }
 
 variable "aks_node_vm_size" {
-  type    = string
-  default = "Standard_B2s"
+  type        = string
+  default     = "Standard_D2als_v7"
+  description = "2 vCPU / 4 GiB, mínimo do system pool. A série B (B2s) não é liberada para AKS em assinaturas de avaliação em brazilsouth; ver docs/CUSTOS.md"
 }
 
 variable "budget_amount" {

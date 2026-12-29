@@ -64,13 +64,13 @@ Tags em todos os recursos: `project=gymtracker`, `env=dev`, `managed-by=terrafor
 
 | Recurso | Configuração |
 |---------|--------------|
-| AKS | 1 node pool system, **1 nó `Standard_B2s`** (2 vCPU / 4 GiB — mínimo aceito para system pool), sem autoscaler, `sku_tier = "Free"` |
+| AKS | 1 node pool system, **1 nó `Standard_D2als_v7`** (2 vCPU / 4 GiB — mínimo aceito para system pool), sem autoscaler, `sku_tier = "Free"`. A série B (`B2s`) não é liberada para AKS em assinaturas de avaliação em Brazil South. |
 | PostgreSQL | `B_Standard_B1ms`, 32 GiB, versão 16, backup 7 dias, sem HA, sem geo-redundância |
 | ACR | Basic, admin user desabilitado |
 | Ingress | Add-on *application routing* (NGINX gerenciado) |
 | Monitoramento | Container Insights **desligado** no início (Log Analytics cobra por GB ingerido) |
 
-Recursos do pod backend: `requests: 250m CPU / 512Mi`, `limits: 1 CPU / 768Mi`, `-XX:MaxRAMPercentage=75`.
+Recursos do pod backend: `requests: 100m CPU / 512Mi` (os add-ons do AKS reservam quase toda a CPU do nó; o NGINX do ingress roda com 1 réplica), `limits: 1 CPU / 768Mi`, `-XX:MaxRAMPercentage=75`.
 
 ## 5. Custos e restrições da conta Free — **atenção**
 
@@ -80,7 +80,7 @@ Pontos a confirmar no portal / [calculadora de preços](https://azure.microsoft.
 
 1. **O que é gratuito por 12 meses** (conta Free): PostgreSQL Flexible Server **B1ms** (750 h/mês) + 32 GB de storage. ✅ coberto.
 2. **O que NÃO é gratuito**:
-   - **Nós do AKS**: o tier Free cobre só o control plane. A VM `B2s` é cobrada (a `B1s` gratuita não atende ao mínimo do system pool).
+   - **Nós do AKS**: o tier Free cobre só o control plane. A VM do nó é cobrada (a `B1s` gratuita não atende ao mínimo do system pool).
    - **ACR Basic**: cobrado por dia.
    - **Load Balancer Standard + IP público** do AKS.
    - Discos gerenciados do nó.
