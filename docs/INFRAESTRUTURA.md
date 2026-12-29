@@ -1,6 +1,6 @@
 # Gym Tracker — Infraestrutura Azure (Development)
 
-> Status: **rascunho v0.1** · Ver também [ESPECIFICACAO.md](ESPECIFICACAO.md)
+> Status: **rascunho v0.1** · Ver também [ESPECIFICACAO.md](ESPECIFICACAO.md) · [DEPLOY.md](DEPLOY.md) (passo a passo)
 
 ## 1. Decisões
 
@@ -73,6 +73,8 @@ Tags em todos os recursos: `project=gymtracker`, `env=dev`, `managed-by=terrafor
 Recursos do pod backend: `requests: 250m CPU / 512Mi`, `limits: 1 CPU / 768Mi`, `-XX:MaxRAMPercentage=75`.
 
 ## 5. Custos e restrições da conta Free — **atenção**
+
+Estimativa detalhada, com valores: [CUSTOS.md](CUSTOS.md).
 
 Pontos a confirmar no portal / [calculadora de preços](https://azure.microsoft.com/pricing/calculator/) antes do `terraform apply`:
 

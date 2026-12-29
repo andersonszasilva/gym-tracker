@@ -3,6 +3,8 @@
 *.tfstate
 *.tfstate.*
 *.tfplan
+tf.plan
+*.plan
 crash.log
 terraform.tfvars
 backend.hcl

@@ -21,7 +21,7 @@
 - Projeto Spring Boot: Actuator, Flyway, JPA, springdoc, tratamento de erros RFC 9457, segurança básica.
 - `docker compose` local com PostgreSQL; Testcontainers configurado.
 - Terraform: bootstrap do state + RG, VNet, ACR, AKS, PostgreSQL, budget.
-- Dockerfile + manifests Kustomize; primeiro deploy de um `/actuator/health` no AKS.
+- Dockerfile + manifests Kustomize; primeiro deploy de um `/actuator/health` no AKS. Passo a passo: [DEPLOY.md](DEPLOY.md).
 - Perfil `local` passa a usar a **porta 8081** (a 8080 da máquina de desenvolvimento já está ocupada por outro projeto), que é o endereço fixo usado pelo app no emulador.
 
 **App**
