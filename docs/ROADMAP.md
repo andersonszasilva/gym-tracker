@@ -12,7 +12,7 @@
 | 2 — Planejamento de treinos | ✅ concluída | ✅ concluída (validada no emulador) |
 | 3 — Registro de execução | ✅ concluída | ✅ concluída (validada no emulador) |
 | 4 — Histórico e evolução | ✅ concluída | ✅ concluída (validada no emulador) |
-| 5 — Dashboard e estatísticas | ⬜ (**próximo passo**) | ⬜ |
+| 5 — Dashboard e estatísticas | ✅ concluída | ✅ concluída (validada no emulador) |
 
 ## Fase 0 — Fundação
 
@@ -91,10 +91,11 @@
 
 ## Fase 5 — Dashboard e estatísticas (F5)
 
-**API**
+**API** ✅
 - Endpoints `/stats/*` com agregações SQL, filtros de período e fuso `America/Sao_Paulo`.
+- Teste de performance com 5 anos de dados (p95 < 300 ms).
 
-**App**
+**App** ✅
 - Dashboard com totais, frequência semanal/mensal, volume, evolução de cargas e distribuição por grupo muscular, com seletor de período.
 
 **Pronto quando:** F5.1–F5.5 respondem dentro do alvo de performance com dataset de ~5 anos e o dashboard renderiza no app.

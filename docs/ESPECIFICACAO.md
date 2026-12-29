@@ -119,6 +119,15 @@ Detalhes definidos na implementação:
 
 Todos os indicadores aceitam `from`/`to` (padrão: últimos 90 dias) e consideram apenas sessões `FINISHED` e séries que não são de aquecimento.
 
+Detalhes definidos na implementação:
+- Períodos são dias inclusivos no fuso `America/Sao_Paulo`; sem `from`/`to` valem os últimos 90 dias (até hoje). Intervalo máximo de 10 anos; `from` depois de `to` → 400.
+- Cada treino conta no dia local em que começou (um treino de domingo às 22h30 é do domingo, mesmo já sendo segunda em UTC).
+- Frequência e volume devolvem o mesmo formato (`granularity`, `from`, `to`, `points[]` com `periodStart`, `sessions`, `sets`, `volumeKg`). Semanas são ISO (começam na segunda) e meses começam no dia 1; o primeiro ponto é o período que contém `from`, e períodos sem treino vêm com zero, para o gráfico não pular buracos.
+- `summary` traz `sessions` (no período) e `totalSessions` (todos os finalizados), `activeDays`, `sets`, `reps`, `volumeKg` e `averageDurationSeconds`.
+- Grupos musculares: só grupos com séries válidas no período, por nº de séries e depois volume.
+- Evolução (F5.4): sem `exerciseIds`, vêm os `limit` exercícios (padrão 3, máx. 5) feitos em mais treinos no período, desempate por nome; com `exerciseIds`, até 5 ids (inexistente → 404). Um ponto por treino: carga máxima e melhor 1RM estimado (Epley), só séries com repetições.
+- Performance medida com 5 anos de dados (~1.000 treinos, 25 mil séries): p95 entre 60 e 120 ms por endpoint, dentro do alvo de 300 ms.
+
 ## 4. Requisitos não funcionais
 
 | Categoria | Requisito |
@@ -257,7 +266,7 @@ As operações nos itens devolvem a ficha completa, já na nova ordem. Erros esp
 | GET | `/stats/frequency?granularity=WEEK\|MONTH&from=&to=` | Treinos por período |
 | GET | `/stats/volume?granularity=WEEK\|MONTH&from=&to=` | Volume por período |
 | GET | `/stats/muscle-groups?from=&to=` | Séries e volume por grupo muscular |
-| GET | `/stats/progression?exerciseIds=&from=&to=` | Evolução de carga/1RM por exercício |
+| GET | `/stats/progression?exerciseIds=&limit=&from=&to=` | Evolução de carga/1RM por exercício (padrão: top 3 do período) |
 
 ### Exemplo — registrar série
 ```http

@@ -24,7 +24,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dev.gymtracker.app.core.network.RequestLocalNetworkAccess
-import dev.gymtracker.app.core.ui.PlaceholderScreen
+import dev.gymtracker.app.dashboard.DashboardScreen
 import dev.gymtracker.app.exercise.detail.ExerciseDetailScreen
 import dev.gymtracker.app.exercise.form.ExerciseFormScreen
 import dev.gymtracker.app.exercise.list.ExerciseListScreen
@@ -156,7 +156,7 @@ fun GymTrackerApp() {
                     onOpenSession = { id -> navController.navigate(SessionHistoryRoute(id)) },
                 )
             }
-            composable<DashboardRoute> { PlaceholderScreen("Dashboard", "Fase 5", openStatus) }
+            composable<DashboardRoute> { DashboardScreen(onOpenStatus = openStatus, onOpenExercise = openProgress) }
             composable<StatusRoute> { StatusScreen(onBack = { navController.popBackStack() }) }
         }
     }

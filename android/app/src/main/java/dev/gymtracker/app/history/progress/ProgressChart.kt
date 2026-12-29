@@ -6,6 +6,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,6 +65,7 @@ private data class ChartPoint(val index: Int, val x: Double, val y: Double)
  * Evolução do exercício: carga máxima e 1RM estimado por treino, num único eixo em kg.
  * Tocar ou arrastar seleciona o treino mais próximo (cruz + leitura acima do gráfico).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProgressChart(points: List<ExerciseHistoryPoint>, modifier: Modifier = Modifier) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -95,7 +98,11 @@ fun ProgressChart(points: List<ExerciseHistoryPoint>, modifier: Modifier = Modif
     val readout = points[shown]
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Legenda (2 séries) com a leitura do treino selecionado: identidade nunca só pela cor.
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             LegendItem(weightColor, "Carga máxima", readout.maxWeightKg)
             LegendItem(oneRmColor, "1RM estimado", readout.bestEstimated1rmKg)
             Text(formatShortDate(readout.finishedAt), style = MaterialTheme.typography.labelMedium, color = textSecondary)
