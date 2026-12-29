@@ -4,6 +4,12 @@ sdk.dir=/caminho/para/Android/Sdk
 gymtracker.api.username=dev
 gymtracker.api.password=dev
 
+# Para o debug usar a API no AKS (ver docs/DEPLOY.md, Etapa 8). Com http://, o build
+# libera esse host para tráfego sem TLS; sem a linha, vale http://10.0.2.2:8081/.
+# gymtracker.api.baseUrl=http://<ip-do-ingress>/
+# gymtracker.api.username=owner
+# gymtracker.api.password=<senha gerada pelo k8s-secrets.sh>
+
 # Variante release: API no AKS de dev (preencher quando o ambiente existir)
 # gymtracker.release.baseUrl=http://<ip-do-ingress>/
 # gymtracker.release.username=owner

@@ -127,7 +127,7 @@
 
 ## Etapa 8 — App Android usando a API na Azure
 
-- [ ] 🤖 **Liberar HTTP para o IP da Azure no build debug.** Hoje o app só aceita tráfego sem TLS para o `10.0.2.2`. O IP vem de uma propriedade em `local.properties`, para não ficar fixo no código.
+- [x] 🤖 **HTTP liberado para o IP da Azure no build debug.** O build gera o `network_security_config.xml` do debug com o `10.0.2.2`, o `localhost` e o host do `gymtracker.api.baseUrl`, se ele usar `http://`. O IP fica só no `local.properties`, fora do git.
 - [ ] 👤 **Apontar o app para a nuvem** em `android/local.properties` (fora do git):
   ```properties
   gymtracker.api.baseUrl=http://<IP>/
