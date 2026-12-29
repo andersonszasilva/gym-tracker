@@ -47,24 +47,52 @@ import dev.gymtracker.app.exercise.list.SearchField
 fun ExercisePickerScreen(
     onDone: () -> Unit,
     viewModel: ExercisePickerViewModel = hiltViewModel(),
-    catalog: ExerciseListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    CatalogPicker(
+        title = "Adicionar exercícios",
+        hint = "Cada toque adiciona o exercício com 3 × 8–12 e 1:30 de descanso; ajuste depois na ficha.",
+        adding = state.adding,
+        added = state.added,
+        message = state.message,
+        onDismissMessage = viewModel::dismissMessage,
+        onPick = viewModel::add,
+        onDone = onDone,
+    )
+}
+
+/**
+ * Catálogo de exercícios ativos com busca e filtros, para escolher exercícios (fichas e treinos).
+ * `added` marca os já escolhidos nesta visita; `adding`, os que estão sendo salvos.
+ */
+@Composable
+fun CatalogPicker(
+    title: String,
+    hint: String?,
+    adding: Set<String>,
+    added: Map<String, Int>,
+    message: String?,
+    onDismissMessage: () -> Unit,
+    onPick: (Exercise) -> Unit,
+    onDone: () -> Unit,
+    doneLabel: String? = "Concluir",
+    catalog: ExerciseListViewModel = hiltViewModel(),
+) {
     val list by catalog.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.message) {
-        state.message?.let {
+    LaunchedEffect(message) {
+        message?.let {
             snackbar.showSnackbar(it)
-            viewModel.dismissMessage()
+            onDismissMessage()
         }
     }
 
     ScreenScaffold(
-        title = "Adicionar exercícios",
+        title = title,
         onBack = onDone,
         snackbarHostState = snackbar,
         actions = {
-            TextButton(onClick = onDone) { Text("Concluir") }
+            if (doneLabel != null) TextButton(onClick = onDone) { Text(doneLabel) }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -89,12 +117,14 @@ fun ExercisePickerScreen(
                     onSelect = catalog::onEquipmentChange,
                 )
             }
-            Text(
-                "Cada toque adiciona o exercício com 3 × 8–12 e 1:30 de descanso; ajuste depois na ficha.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            if (hint != null) {
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
             Box(Modifier.fillMaxSize()) {
                 when {
                     list.loading && list.items.isEmpty() -> LoadingState()
@@ -108,9 +138,9 @@ fun ExercisePickerScreen(
                     else -> PickerList(
                         items = list.items,
                         catalog = catalog,
-                        added = state.added,
-                        adding = state.adding,
-                        onAdd = viewModel::add,
+                        added = added,
+                        adding = adding,
+                        onAdd = onPick,
                     )
                 }
             }

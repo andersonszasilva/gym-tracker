@@ -43,6 +43,11 @@ public abstract class IntegrationTest {
 			.contentType(MediaType.APPLICATION_JSON).content(json);
 	}
 
+	/** PATCH com JSON; o corpo vai em {@code .content(...)}. */
+	protected MockMvcRequestBuilder patch(String uri, Object... vars) {
+		return mvc.patch().uri(uri, vars).header("Authorization", AUTH).contentType(MediaType.APPLICATION_JSON);
+	}
+
 	protected MockMvcRequestBuilder delete(String uri, Object... vars) {
 		return mvc.delete().uri(uri, vars).header("Authorization", AUTH);
 	}

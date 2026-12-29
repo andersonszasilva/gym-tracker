@@ -8,11 +8,15 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -28,6 +32,9 @@ import dev.gymtracker.app.plan.editor.PlanEditorScreen
 import dev.gymtracker.app.plan.list.PlanListScreen
 import dev.gymtracker.app.plan.picker.ExercisePickerScreen
 import dev.gymtracker.app.status.StatusScreen
+import dev.gymtracker.app.workout.ResumeWorkoutViewModel
+import dev.gymtracker.app.workout.WorkoutScreen
+import dev.gymtracker.app.workout.picker.SessionPickerScreen
 
 @Composable
 fun GymTrackerApp() {
@@ -38,6 +45,15 @@ fun GymTrackerApp() {
 
     RequestLocalNetworkAccess()
 
+    val resume: ResumeWorkoutViewModel = hiltViewModel()
+    val resumeWorkout by resume.resume.collectAsStateWithLifecycle()
+    LaunchedEffect(resumeWorkout) {
+        if (resumeWorkout) {
+            resume.onResumed()
+            navigateToTab(navController, WorkoutGraph)
+        }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
@@ -46,13 +62,7 @@ fun GymTrackerApp() {
                     val selected = currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
                     NavigationBarItem(
                         selected = selected,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navigateToTab(navController, destination.route) },
                         icon = { Icon(painterResource(destination.icon), contentDescription = null) },
                         label = { Text(destination.label) },
                     )
@@ -109,10 +119,30 @@ fun GymTrackerApp() {
                     ExercisePickerScreen(onDone = { navController.popBackStack() })
                 }
             }
-            composable<WorkoutRoute> { PlaceholderScreen("Treino", "Fase 3", openStatus) }
+            navigation<WorkoutGraph>(startDestination = WorkoutRoute) {
+                composable<WorkoutRoute> {
+                    WorkoutScreen(
+                        onAddExercises = { id -> navController.navigate(SessionPickerRoute(id)) },
+                        onSwapExercise = { id, entryId -> navController.navigate(SessionPickerRoute(id, entryId)) },
+                        onOpenStatus = openStatus,
+                    )
+                }
+                composable<SessionPickerRoute> {
+                    SessionPickerScreen(onDone = { navController.popBackStack() })
+                }
+            }
             composable<HistoryRoute> { PlaceholderScreen("Histórico", "Fase 4", openStatus) }
             composable<DashboardRoute> { PlaceholderScreen("Dashboard", "Fase 5", openStatus) }
             composable<StatusRoute> { StatusScreen(onBack = { navController.popBackStack() }) }
         }
+    }
+}
+
+/** Troca de aba preservando a pilha de cada uma. */
+private fun navigateToTab(navController: NavController, route: Any) {
+    navController.navigate(route) {
+        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }

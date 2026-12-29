@@ -79,6 +79,15 @@ O MVP é entregue em fases, sendo cada fase uma das 5 funcionalidades principais
 | F3.8 | **Finalizar** a sessão (grava `finishedAt`, duração) ou **cancelar** (descarta das estatísticas). |
 | F3.9 | Sessão finalizada pode ser corrigida (editar séries), mas não reaberta. |
 
+Detalhes definidos na implementação:
+- Ao iniciar pela ficha, cada exercício da sessão guarda uma **cópia** dos alvos (séries, faixa de reps), do descanso e da observação da ficha (`planNotes`); exercícios adicionados na sessão ou sessões livres não têm alvo. Sessão livre recebe o título "Treino livre".
+- Não dá para iniciar a partir de ficha arquivada (`plan-archived`) nem com outra sessão em andamento (`session-in-progress`).
+- Só se troca o exercício de um item **sem séries** (`exercise-has-sets`); exercício arquivado não pode ser adicionado (`exercise-archived`).
+- Finalizar exige ao menos uma série (`session-empty`); sessão vazia deve ser cancelada. Sessão cancelada não aceita alterações (`session-cancelled`); finalizar/cancelar e adicionar/remover exercícios exigem sessão em andamento (`session-not-in-progress`).
+- `warmup` é opcional no registro de série (ausente = `false`). Carga 0–999,99 kg com até 2 casas; reps 0–100 (0 = série falhada; carga 0 = peso corporal).
+- O detalhe da sessão já traz, por exercício, a última execução (`previous`), ignorando sessões em que o exercício entrou mas ficou sem séries.
+- Recordes (`newRecords`) só são calculados com a sessão em andamento e quando o exercício já tem histórico; aquecimento e séries de 0 reps não geram recorde; séries anteriores da mesma sessão entram na comparação. Recordes de carga, 1RM e volume exigem carga > 0.
+
 ### F4 — Histórico e evolução
 
 | ID | Requisito |

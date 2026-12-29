@@ -10,8 +10,8 @@
 | 0 — Fundação | ✅ código pronto (falta provisionar no Azure) | ✅ concluída (validada no emulador) |
 | 1 — Catálogo de exercícios | ✅ concluída | ✅ concluída (validada no emulador) |
 | 2 — Planejamento de treinos | ✅ concluída | ✅ concluída (validada no emulador) |
-| 3 — Registro de execução | ⬜ (**próximo passo**) | ⬜ |
-| 4 — Histórico e evolução | ⬜ | ⬜ |
+| 3 — Registro de execução | ✅ concluída | ✅ concluída (validada no emulador) |
+| 4 — Histórico e evolução | ⬜ (**próximo passo**) | ⬜ |
 | 5 — Dashboard e estatísticas | ⬜ | ⬜ |
 
 ## Fase 0 — Fundação
@@ -63,12 +63,12 @@
 
 ## Fase 3 — Registro de execução (F3)
 
-**API**
+**API** ✅
 - Migrations `workout_session`, `session_exercise`, `set_log`.
 - Iniciar/finalizar/cancelar sessão, registrar séries, última carga, descanso planejado, observações.
 - Detecção de PR no registro da série (`newRecords`), reaproveitada na Fase 4.
 
-**App**
+**App** ✅
 - Tela "Treino em andamento": iniciar a partir de uma ficha ou livre; exercícios na ordem da ficha.
 - Registro rápido de séries (carga e repetições pré-preenchidas com a última carga utilizada), marcação de aquecimento.
 - Cronômetro de descanso que inicia sozinho ao registrar a série, com notificação e vibração ao terminar, inclusive com o app em segundo plano.
