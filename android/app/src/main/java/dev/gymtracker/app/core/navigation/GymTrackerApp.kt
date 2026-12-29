@@ -16,10 +16,14 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dev.gymtracker.app.core.network.RequestLocalNetworkAccess
 import dev.gymtracker.app.core.ui.PlaceholderScreen
+import dev.gymtracker.app.exercise.detail.ExerciseDetailScreen
+import dev.gymtracker.app.exercise.form.ExerciseFormScreen
+import dev.gymtracker.app.exercise.list.ExerciseListScreen
 import dev.gymtracker.app.status.StatusScreen
 
 @Composable
@@ -55,10 +59,30 @@ fun GymTrackerApp() {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = ExercisesRoute,
+            startDestination = ExercisesGraph,
             modifier = Modifier.padding(padding),
         ) {
-            composable<ExercisesRoute> { PlaceholderScreen("Exercícios", "Fase 1", openStatus) }
+            navigation<ExercisesGraph>(startDestination = ExercisesRoute) {
+                composable<ExercisesRoute> {
+                    ExerciseListScreen(
+                        onOpenExercise = { id -> navController.navigate(ExerciseDetailRoute(id)) },
+                        onCreateExercise = { navController.navigate(ExerciseFormRoute()) },
+                        onOpenStatus = openStatus,
+                    )
+                }
+                composable<ExerciseDetailRoute> {
+                    ExerciseDetailScreen(
+                        onBack = { navController.popBackStack() },
+                        onEdit = { id -> navController.navigate(ExerciseFormRoute(id)) },
+                    )
+                }
+                composable<ExerciseFormRoute> {
+                    ExerciseFormScreen(
+                        onBack = { navController.popBackStack() },
+                        onSaved = { navController.popBackStack() },
+                    )
+                }
+            }
             composable<PlansRoute> { PlaceholderScreen("Fichas", "Fase 2", openStatus) }
             composable<WorkoutRoute> { PlaceholderScreen("Treino", "Fase 3", openStatus) }
             composable<HistoryRoute> { PlaceholderScreen("Histórico", "Fase 4", openStatus) }

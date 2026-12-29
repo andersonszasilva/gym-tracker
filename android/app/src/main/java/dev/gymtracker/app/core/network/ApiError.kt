@@ -45,3 +45,7 @@ fun ApiError.userMessage(): String = when (this) {
     }
     is ApiError.Unexpected -> "Resposta inesperada do servidor."
 }
+
+/** Mensagem para qualquer falha devolvida por um repositório. */
+fun messageFor(error: Throwable): String =
+    (error as? ApiError)?.userMessage() ?: "Erro inesperado: ${error.message}"

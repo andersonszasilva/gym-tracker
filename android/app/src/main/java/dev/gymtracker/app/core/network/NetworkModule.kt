@@ -39,6 +39,10 @@ object NetworkModule {
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .addInterceptor(BasicAuthInterceptor(config.username, config.password))
+        // Mensagens de validação da API em português
+        .addInterceptor { chain ->
+            chain.proceed(chain.request().newBuilder().header("Accept-Language", "pt-BR").build())
+        }
         .apply {
             if (BuildConfig.DEBUG) {
                 addInterceptor(

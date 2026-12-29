@@ -8,8 +8,8 @@
 | Fase | API | App Android |
 |------|-----|-------------|
 | 0 — Fundação | ✅ código pronto (falta provisionar no Azure) | ✅ concluída (validada no emulador) |
-| 1 — Catálogo de exercícios | ✅ concluída | ⬜ a fazer (**próximo passo**) |
-| 2 — Planejamento de treinos | ⬜ | ⬜ |
+| 1 — Catálogo de exercícios | ✅ concluída | ✅ concluída (validada no emulador) |
+| 2 — Planejamento de treinos | ⬜ (**próximo passo**) | ⬜ |
 | 3 — Registro de execução | ⬜ | ⬜ |
 | 4 — Histórico e evolução | ⬜ | ⬜ |
 | 5 — Dashboard e estatísticas | ⬜ | ⬜ |
@@ -40,7 +40,7 @@
 - Migrations `user_account`, `exercise` + seed de usuário e exercícios básicos.
 - CRUD + filtros + arquivamento/restauração; endpoints `/meta/*`.
 
-**App**
+**App** ✅
 - Lista de exercícios com busca por nome, filtros por grupo muscular e equipamento, paginação infinita.
 - Detalhe do exercício (descrição, instruções; o histórico entra na Fase 4).
 - Formulário de criação e edição com validação, exibindo os erros por campo e o conflito de nome devolvidos pela API.
