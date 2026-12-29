@@ -10,7 +10,11 @@ import kotlinx.serialization.Serializable
 @Serializable data class ExerciseDetailRoute(val id: String)
 /** `id` nulo = novo exercício. */
 @Serializable data class ExerciseFormRoute(val id: String? = null)
+/** Grafo da aba Fichas: lista → editor → seletor de exercícios. */
+@Serializable data object PlansGraph
 @Serializable data object PlansRoute
+@Serializable data class PlanEditorRoute(val id: String)
+@Serializable data class ExercisePickerRoute(val planId: String)
 @Serializable data object WorkoutRoute
 @Serializable data object HistoryRoute
 @Serializable data object DashboardRoute
@@ -19,7 +23,7 @@ import kotlinx.serialization.Serializable
 /** Abas da barra inferior, na ordem de exibição. */
 enum class TopLevelDestination(val label: String, @DrawableRes val icon: Int, val route: Any) {
     EXERCISES("Exercícios", R.drawable.ic_exercises, ExercisesGraph),
-    PLANS("Fichas", R.drawable.ic_plans, PlansRoute),
+    PLANS("Fichas", R.drawable.ic_plans, PlansGraph),
     WORKOUT("Treino", R.drawable.ic_workout, WorkoutRoute),
     HISTORY("Histórico", R.drawable.ic_history, HistoryRoute),
     DASHBOARD("Dashboard", R.drawable.ic_dashboard, DashboardRoute),

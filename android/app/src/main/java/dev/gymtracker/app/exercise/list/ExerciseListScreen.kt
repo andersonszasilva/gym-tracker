@@ -131,7 +131,7 @@ private fun ExerciseListContent(state: ExerciseListUiState, actions: ExerciseLis
 }
 
 @Composable
-private fun SearchField(text: String, onChange: (String) -> Unit) {
+internal fun SearchField(text: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = text,
         onValueChange = onChange,
@@ -183,7 +183,7 @@ private fun FilterRow(state: ExerciseListUiState, actions: ExerciseListActions) 
 
 /** Chip que abre um menu com "Todos" + as opções; mostra o rótulo da opção escolhida. */
 @Composable
-private fun OptionFilterChip(
+internal fun OptionFilterChip(
     allLabel: String,
     selected: String?,
     options: List<Option>,
@@ -272,7 +272,7 @@ private fun ExerciseList(state: ExerciseListUiState, actions: ExerciseListAction
 }
 
 @Composable
-private fun ExerciseRow(exercise: Exercise, options: ExerciseOptions?, onClick: () -> Unit) {
+internal fun ExerciseRow(exercise: Exercise, options: ExerciseOptions?, onClick: () -> Unit) {
     val muscle = options?.muscleGroupLabel(exercise.muscleGroup) ?: exercise.muscleGroup
     val equipment = options?.equipmentLabel(exercise.equipment) ?: exercise.equipment
     ListItem(

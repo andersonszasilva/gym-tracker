@@ -111,6 +111,16 @@ class ExerciseApiTest extends IntegrationTest {
 	}
 
 	@Test
+	void buscaIgnoraAcentosNosDoisSentidos() {
+		create("Tríceps patada unilateral", "TRICEPS", "HALTER");
+		create("Elevação pélvica unilateral", "GLUTEOS", "BARRA");
+
+		assertThat(get(BASE + "?q=triceps patada")).bodyJson().extractingPath("$.content[0].name").isEqualTo("Tríceps patada unilateral");
+		assertThat(get(BASE + "?q=ELEVACAO PELVICA UNI")).bodyJson().extractingPath("$.content[0].name").isEqualTo("Elevação pélvica unilateral");
+		assertThat(get(BASE + "?q=pélvica uni")).bodyJson().extractingPath("$.totalElements").isEqualTo(1);
+	}
+
+	@Test
 	void buscaTratarCuringasComoTextoLiteral() {
 		assertThat(get(BASE + "?q=%25")).bodyJson().extractingPath("$.totalElements").isEqualTo(0);
 	}

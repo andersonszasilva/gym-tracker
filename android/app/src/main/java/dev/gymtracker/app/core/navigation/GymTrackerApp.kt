@@ -24,6 +24,9 @@ import dev.gymtracker.app.core.ui.PlaceholderScreen
 import dev.gymtracker.app.exercise.detail.ExerciseDetailScreen
 import dev.gymtracker.app.exercise.form.ExerciseFormScreen
 import dev.gymtracker.app.exercise.list.ExerciseListScreen
+import dev.gymtracker.app.plan.editor.PlanEditorScreen
+import dev.gymtracker.app.plan.list.PlanListScreen
+import dev.gymtracker.app.plan.picker.ExercisePickerScreen
 import dev.gymtracker.app.status.StatusScreen
 
 @Composable
@@ -83,7 +86,29 @@ fun GymTrackerApp() {
                     )
                 }
             }
-            composable<PlansRoute> { PlaceholderScreen("Fichas", "Fase 2", openStatus) }
+            navigation<PlansGraph>(startDestination = PlansRoute) {
+                composable<PlansRoute> {
+                    PlanListScreen(
+                        onOpenPlan = { id -> navController.navigate(PlanEditorRoute(id)) },
+                        onOpenStatus = openStatus,
+                    )
+                }
+                composable<PlanEditorRoute> {
+                    PlanEditorScreen(
+                        onBack = { navController.popBackStack() },
+                        onAddExercises = { planId -> navController.navigate(ExercisePickerRoute(planId)) },
+                        // Cópia recém-criada substitui a ficha atual na pilha
+                        onOpenPlan = { id ->
+                            navController.navigate(PlanEditorRoute(id)) {
+                                popUpTo<PlanEditorRoute> { inclusive = true }
+                            }
+                        },
+                    )
+                }
+                composable<ExercisePickerRoute> {
+                    ExercisePickerScreen(onDone = { navController.popBackStack() })
+                }
+            }
             composable<WorkoutRoute> { PlaceholderScreen("Treino", "Fase 3", openStatus) }
             composable<HistoryRoute> { PlaceholderScreen("Histórico", "Fase 4", openStatus) }
             composable<DashboardRoute> { PlaceholderScreen("Dashboard", "Fase 5", openStatus) }

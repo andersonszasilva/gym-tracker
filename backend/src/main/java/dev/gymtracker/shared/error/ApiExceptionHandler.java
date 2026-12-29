@@ -43,6 +43,14 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return pd;
 	}
 
+	@ExceptionHandler(FieldValidationException.class)
+	ProblemDetail handleFieldValidation(FieldValidationException ex) {
+		var pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Dados inválidos");
+		pd.setType(URI.create(TYPE_BASE + "validation"));
+		pd.setProperty("errors", Map.of(ex.field(), ex.getMessage()));
+		return pd;
+	}
+
 	/** Ordenação por propriedade inexistente (ex.: ?sort=foo). */
 	@ExceptionHandler(PropertyReferenceException.class)
 	ProblemDetail handleBadSort(PropertyReferenceException ex) {

@@ -44,7 +44,7 @@ O MVP é entregue em fases, sendo cada fase uma das 5 funcionalidades principais
 |----|-----------|
 | F1.1 | Criar, editar, listar e consultar exercícios. |
 | F1.2 | Campos: **nome** (obrigatório, único por usuário), **grupo muscular** (obrigatório), **equipamento** (obrigatório), **descrição** e **instruções** (opcionais). |
-| F1.3 | Filtrar a listagem por grupo muscular, equipamento e busca textual no nome. |
+| F1.3 | Filtrar a listagem por grupo muscular, equipamento e busca textual no nome (sem diferenciar maiúsculas nem acentos: "triceps" encontra "Tríceps"). |
 | F1.4 | Exercícios **nunca são excluídos fisicamente**: são arquivados (`active = false`) para preservar o histórico, e podem ser restaurados. Um nome arquivado continua reservado. |
 | F1.5 | Histórico individual por exercício: lista das sessões em que o exercício foi executado com as séries realizadas (detalhado em F4). |
 | F1.6 | Carga inicial (seed) com um catálogo básico de exercícios comuns. |
@@ -59,11 +59,11 @@ O MVP é entregue em fases, sendo cada fase uma das 5 funcionalidades principais
 
 | ID | Requisito |
 |----|-----------|
-| F2.1 | Criar, editar, listar, arquivar fichas. Campos: **nome** (ex.: "A"), **descrição** (ex.: "Peito e Tríceps"), ordem de exibição. |
-| F2.2 | Adicionar e remover exercícios de uma ficha. Um mesmo exercício pode aparecer mais de uma vez na ficha. |
+| F2.1 | Criar, editar, listar, arquivar e restaurar fichas. Campos: **nome** (ex.: "A", até 60 caracteres, único entre as fichas **ativas**), **descrição** (ex.: "Peito e Tríceps"), ordem de exibição (nova ficha vai para o final). |
+| F2.2 | Adicionar e remover exercícios de uma ficha. Um mesmo exercício pode aparecer mais de uma vez na ficha. Exercício arquivado não pode ser adicionado; um item já existente continua na ficha e indica que o exercício foi arquivado. |
 | F2.3 | Para cada item: **séries** (1–20), **repetições alvo** como faixa (`repsMin`–`repsMax`, ex.: 8–12; valores iguais = número fixo), **descanso em segundos** (0–600), observação opcional. |
 | F2.4 | Reordenar itens da ficha (operação única que recebe a nova ordem completa). |
-| F2.5 | Duplicar uma ficha (atalho útil para criar variações). *(desejável)* |
+| F2.5 | Duplicar uma ficha (atalho útil para criar variações): copia descrição e itens, com o nome "X (cópia)", "X (cópia 2)"… |
 
 ### F3 — Registro de execução dos treinos
 
@@ -207,12 +207,15 @@ Base: `/api/v1`. Listagens paginadas com `page`, `size`, `sort`.
 ### Fichas (F2)
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| GET / POST | `/plans` | Listar / criar |
+| GET / POST | `/plans?active=` | Listar (ordem de exibição, com resumo: nº de itens e grupos musculares) / criar. `active`: `true` (padrão), `false` ou `all` |
 | GET / PUT / DELETE | `/plans/{id}` | Detalhe (com itens) / atualizar / arquivar |
 | POST | `/plans/{id}/exercises` | Adicionar item |
 | PUT / DELETE | `/plans/{id}/exercises/{itemId}` | Editar / remover item |
 | PUT | `/plans/{id}/exercises/order` | Reordenar — body: `[itemId, ...]` |
 | POST | `/plans/{id}/duplicate` | Duplicar ficha |
+| POST | `/plans/{id}/restore` | Restaurar ficha arquivada |
+
+As operações nos itens devolvem a ficha completa, já na nova ordem. Erros específicos: `plan-name-taken` (409), `exercise-archived` (409) e `errors.repsMax` (400) quando `repsMin > repsMax`.
 
 ### Sessões (F3)
 | Método | Rota | Descrição |
@@ -260,6 +263,7 @@ POST /api/v1/sessions/7c1.../exercises/a90.../sets
 3. Arquivar um exercício o remove do catálogo de seleção, mas ele continua aparecendo no histórico.
 4. Alterar uma ficha **não altera** sessões já realizadas (a sessão copia os parâmetros no início).
 5. Sessão `IN_PROGRESS` há mais de 12h é sinalizada na API (`stale: true`) para o cliente sugerir finalizar ou cancelar.
+6. Arquivar uma ficha libera o nome para uma nova ficha; restaurar a antiga falha com `plan-name-taken` se o nome estiver em uso.
 
 ## 8. Arquitetura da aplicação
 

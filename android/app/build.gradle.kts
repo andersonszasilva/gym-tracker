@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+    implementation(libs.reorderable)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

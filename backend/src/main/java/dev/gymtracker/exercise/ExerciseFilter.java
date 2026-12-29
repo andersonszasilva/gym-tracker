@@ -24,10 +24,30 @@ public record ExerciseFilter(MuscleGroup muscleGroup, Equipment equipment, Strin
 			specs.add((root, query, cb) -> cb.equal(root.get("active"), active));
 		}
 		if (q != null && !q.isBlank()) {
-			String pattern = "%" + escapeLike(q.trim().toLowerCase()) + "%";
-			specs.add((root, query, cb) -> cb.like(cb.lower(root.get("name")), pattern, '\\'));
+			String pattern = "%" + escapeLike(foldAccents(q.trim().toLowerCase())) + "%";
+			specs.add((root, query, cb) -> {
+				// translate() é nativo do PostgreSQL: dispensa a extensão unaccent (que no Azure exige liberação)
+				var name = cb.function("translate", String.class, cb.lower(root.get("name")),
+						cb.literal(ACCENTED), cb.literal(PLAIN));
+				return cb.like(name, pattern, '\\');
+			});
 		}
 		return specs.stream().reduce(Specification::and).orElseThrow();
+	}
+
+	/** Letras acentuadas do português (minúsculas) e suas versões sem acento, na mesma posição. */
+	private static final String ACCENTED = "áàâãäéèêëíìîïóòôõöúùûüç";
+
+	private static final String PLAIN = "aaaaaeeeeiiiiooooouuuuc";
+
+	/** Busca sem diferenciar acentos: "triceps" encontra "Tríceps". */
+	static String foldAccents(String lower) {
+		var out = new StringBuilder(lower.length());
+		for (char c : lower.toCharArray()) {
+			int i = ACCENTED.indexOf(c);
+			out.append(i >= 0 ? PLAIN.charAt(i) : c);
+		}
+		return out.toString();
 	}
 
 	private static String escapeLike(String value) {

@@ -9,8 +9,8 @@
 |------|-----|-------------|
 | 0 — Fundação | ✅ código pronto (falta provisionar no Azure) | ✅ concluída (validada no emulador) |
 | 1 — Catálogo de exercícios | ✅ concluída | ✅ concluída (validada no emulador) |
-| 2 — Planejamento de treinos | ⬜ (**próximo passo**) | ⬜ |
-| 3 — Registro de execução | ⬜ | ⬜ |
+| 2 — Planejamento de treinos | ✅ concluída | ✅ concluída (validada no emulador) |
+| 3 — Registro de execução | ⬜ (**próximo passo**) | ⬜ |
 | 4 — Histórico e evolução | ⬜ | ⬜ |
 | 5 — Dashboard e estatísticas | ⬜ | ⬜ |
 
@@ -50,11 +50,11 @@
 
 ## Fase 2 — Planejamento de treinos (F2)
 
-**API**
+**API** ✅
 - Migrations `workout_plan`, `plan_exercise`.
 - CRUD de fichas, itens, reordenação, duplicação.
 
-**App**
+**App** ✅
 - Lista de fichas (A, B, C...) e editor da ficha.
 - Adicionar exercícios a partir do catálogo, editar séries, faixa de repetições e descanso.
 - Reordenar itens arrastando; duplicar e arquivar ficha.

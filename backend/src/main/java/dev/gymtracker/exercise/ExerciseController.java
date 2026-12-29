@@ -1,6 +1,6 @@
 package dev.gymtracker.exercise;
 
-import dev.gymtracker.shared.error.BadRequestException;
+import dev.gymtracker.shared.web.ActiveParam;
 import dev.gymtracker.shared.web.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,7 +41,7 @@ class ExerciseController {
 			@RequestParam(required = false) Equipment equipment, @RequestParam(required = false) String q,
 			@RequestParam(defaultValue = "true") String active,
 			@PageableDefault(size = 20, sort = "name", direction = Sort.Direction.ASC) Pageable pageable) {
-		var filter = new ExerciseFilter(muscleGroup, equipment, q, parseActive(active));
+		var filter = new ExerciseFilter(muscleGroup, equipment, q, ActiveParam.parse(active));
 		return PageResponse.of(service.list(filter, pageable), ExerciseResponse::from);
 	}
 
@@ -75,15 +75,6 @@ class ExerciseController {
 	@PostMapping("/{id}/restore")
 	ExerciseResponse restore(@PathVariable UUID id) {
 		return ExerciseResponse.from(service.restore(id));
-	}
-
-	private static Boolean parseActive(String value) {
-		return switch (value.toLowerCase()) {
-			case "true" -> Boolean.TRUE;
-			case "false" -> Boolean.FALSE;
-			case "all" -> null;
-			default -> throw new BadRequestException("active deve ser true, false ou all");
-		};
 	}
 
 }
