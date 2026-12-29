@@ -7,7 +7,7 @@
 
 | Fase | API | App Android |
 |------|-----|-------------|
-| 0 — Fundação | ✅ código pronto (falta provisionar no Azure) | ⬜ a fazer |
+| 0 — Fundação | ✅ código pronto (falta provisionar no Azure) | ✅ concluída (validada no emulador) |
 | 1 — Catálogo de exercícios | ✅ concluída | ⬜ a fazer (**próximo passo**) |
 | 2 — Planejamento de treinos | ⬜ | ⬜ |
 | 3 — Registro de execução | ⬜ | ⬜ |

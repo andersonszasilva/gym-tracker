@@ -1,0 +1,10 @@
+sdk.dir=/caminho/para/Android/Sdk
+
+# Variante debug: API local acessada pelo emulador
+gymtracker.api.username=dev
+gymtracker.api.password=dev
+
+# Variante release: API no AKS de dev (preencher quando o ambiente existir)
+# gymtracker.release.baseUrl=http://<ip-do-ingress>/
+# gymtracker.release.username=owner
+# gymtracker.release.password=<senha gerada pelo k8s-secrets.sh>

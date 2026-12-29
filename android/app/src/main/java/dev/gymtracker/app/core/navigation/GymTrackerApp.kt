@@ -1,0 +1,69 @@
+package dev.gymtracker.app.core.navigation
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import dev.gymtracker.app.core.network.RequestLocalNetworkAccess
+import dev.gymtracker.app.core.ui.PlaceholderScreen
+import dev.gymtracker.app.status.StatusScreen
+
+@Composable
+fun GymTrackerApp() {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+    val openStatus = { navController.navigate(StatusRoute) { launchSingleTop = true } }
+
+    RequestLocalNetworkAccess()
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            NavigationBar {
+                TopLevelDestination.entries.forEach { destination ->
+                    val selected = currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = {
+                            navController.navigate(destination.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = { Icon(painterResource(destination.icon), contentDescription = null) },
+                        label = { Text(destination.label) },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = ExercisesRoute,
+            modifier = Modifier.padding(padding),
+        ) {
+            composable<ExercisesRoute> { PlaceholderScreen("Exercícios", "Fase 1", openStatus) }
+            composable<PlansRoute> { PlaceholderScreen("Fichas", "Fase 2", openStatus) }
+            composable<WorkoutRoute> { PlaceholderScreen("Treino", "Fase 3", openStatus) }
+            composable<HistoryRoute> { PlaceholderScreen("Histórico", "Fase 4", openStatus) }
+            composable<DashboardRoute> { PlaceholderScreen("Dashboard", "Fase 5", openStatus) }
+            composable<StatusRoute> { StatusScreen(onBack = { navController.popBackStack() }) }
+        }
+    }
+}

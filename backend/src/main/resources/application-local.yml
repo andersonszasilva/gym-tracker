@@ -1,3 +1,8 @@
+# Porta 8081: a 8080 da máquina de desenvolvimento é usada por outro projeto,
+# e o app Android no emulador acessa a API em http://10.0.2.2:8081/
+server:
+  port: 8081
+
 spring:
   docker:
     compose:

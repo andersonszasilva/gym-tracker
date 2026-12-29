@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só na variante debug, que fala com a API local. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android 17+ (API 37): acesso a IPs da rede local (ex.: 10.0.2.2) exige esta permissão de runtime.
+         Sem ela, as conexões são descartadas e terminam em timeout. Pedida em LocalNetworkAccess.kt. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <!-- Libera HTTP sem TLS para a API local (ver network_security_config). -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>

@@ -330,6 +330,7 @@ android/app/src/main/java/dev/gymtracker/app/
 | `debug` | `http://10.0.2.2:8081/` | Emulador → API rodando na máquina (`./gradlew bootRun`). `10.0.2.2` é o endereço do host visto de dentro do emulador. |
 | `dev` (quando o Azure existir) | `http://<IP do ingress>/` | Emulador ou aparelho → AKS de dev |
 
+- **Permissão de rede local (Android 17+)**: com `targetSdk` 37, acessar IPs privados como `10.0.2.2` exige a permissão de runtime `ACCESS_LOCAL_NETWORK`. Sem ela, os pacotes são descartados e a conexão termina em timeout. A variante `debug` declara a permissão e a pede ao abrir o app; a variante para o AKS, que usa IP público, não precisa dela.
 - **HTTP sem TLS** é liberado apenas na variante `debug`, via `network_security_config` restrita a `10.0.2.2` e `localhost`. As demais variantes exigem HTTPS assim que houver domínio (decisão D5).
 - **Credenciais** (HTTP Basic, decisão D2): no `debug`, `dev`/`dev` (perfil `local` da API) definidas em `local.properties`, que não vai para o git; enviadas por um interceptor do OkHttp. No `dev`, a credencial gerada pelo `k8s-secrets.sh`.
 - **Erros**: respostas `application/problem+json` são convertidas em um tipo de erro único do app. Erros por campo (`errors`) aparecem no formulário; conflitos (`code`, ex.: `exercise-name-taken`) viram mensagens específicas; falha de rede mostra "sem conexão com o servidor" com opção de tentar de novo.
