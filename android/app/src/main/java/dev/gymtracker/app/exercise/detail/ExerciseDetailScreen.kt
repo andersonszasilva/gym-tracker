@@ -48,6 +48,7 @@ import dev.gymtracker.app.exercise.components.ArchivedBadge
 fun ExerciseDetailScreen(
     onBack: () -> Unit,
     onEdit: (id: String) -> Unit,
+    onOpenProgress: (id: String, name: String) -> Unit,
     viewModel: ExerciseDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -63,6 +64,7 @@ fun ExerciseDetailScreen(
         snackbar = snackbar,
         onBack = onBack,
         onEdit = onEdit,
+        onOpenProgress = onOpenProgress,
         onRetry = viewModel::load,
         onArchive = viewModel::archive,
         onRestore = viewModel::restore,
@@ -75,6 +77,7 @@ private fun ExerciseDetailContent(
     snackbar: SnackbarHostState,
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
+    onOpenProgress: (String, String) -> Unit,
     onRetry: () -> Unit,
     onArchive: () -> Unit,
     onRestore: () -> Unit,
@@ -104,6 +107,7 @@ private fun ExerciseDetailContent(
                 busy = state.busy,
                 onArchive = { confirmArchive = true },
                 onRestore = onRestore,
+                onOpenProgress = { onOpenProgress(exercise.id, exercise.name) },
                 modifier = contentModifier,
             )
         }
@@ -134,6 +138,7 @@ private fun ExerciseDetails(
     busy: Boolean,
     onArchive: () -> Unit,
     onRestore: () -> Unit,
+    onOpenProgress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -156,7 +161,10 @@ private fun ExerciseDetails(
         }
         Section("Descrição", exercise.description, "Sem descrição.")
         Section("Instruções", exercise.instructions, "Sem instruções.")
-        Section("Histórico", null, "O histórico e a evolução de cargas chegam na Fase 4.")
+        OutlinedButton(onClick = onOpenProgress, modifier = Modifier.fillMaxWidth()) {
+            Icon(painterResource(R.drawable.ic_history), contentDescription = null, modifier = Modifier.size(18.dp))
+            Text("Ver histórico e evolução", modifier = Modifier.padding(start = 8.dp))
+        }
 
         if (exercise.active) {
             OutlinedButton(
@@ -221,6 +229,7 @@ private fun ExerciseDetailPreview() {
             snackbar = SnackbarHostState(),
             onBack = {},
             onEdit = {},
+            onOpenProgress = { _, _ -> },
             onRetry = {},
             onArchive = {},
             onRestore = {},

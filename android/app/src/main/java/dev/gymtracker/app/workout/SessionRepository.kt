@@ -21,6 +21,7 @@ interface SessionRepository {
 
     /** Treino em andamento, ou nulo se não houver. */
     suspend fun current(): Result<SessionDetail?>
+    suspend fun get(id: String): Result<SessionDetail>
     suspend fun start(planId: String?): Result<SessionDetail>
     suspend fun updateNotes(id: String, notes: String): Result<SessionDetail>
     suspend fun finish(id: String): Result<SessionDetail>
@@ -50,6 +51,8 @@ class DefaultSessionRepository @Inject constructor(
             else -> throw HttpException(response)
         }
     }
+
+    override suspend fun get(id: String) = caller.call { api.get(id) }
 
     override suspend fun start(planId: String?) = mutation { api.start(StartInput(planId)) }
     override suspend fun updateNotes(id: String, notes: String) = mutation { api.updateNotes(id, NotesInput(notes)) }

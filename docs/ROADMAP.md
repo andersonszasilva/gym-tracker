@@ -11,8 +11,8 @@
 | 1 — Catálogo de exercícios | ✅ concluída | ✅ concluída (validada no emulador) |
 | 2 — Planejamento de treinos | ✅ concluída | ✅ concluída (validada no emulador) |
 | 3 — Registro de execução | ✅ concluída | ✅ concluída (validada no emulador) |
-| 4 — Histórico e evolução | ⬜ (**próximo passo**) | ⬜ |
-| 5 — Dashboard e estatísticas | ⬜ | ⬜ |
+| 4 — Histórico e evolução | ✅ concluída | ✅ concluída (validada no emulador) |
+| 5 — Dashboard e estatísticas | ⬜ (**próximo passo**) | ⬜ |
 
 ## Fase 0 — Fundação
 
@@ -79,10 +79,10 @@
 
 ## Fase 4 — Histórico e evolução (F4)
 
-**API**
+**API** ✅
 - Histórico paginado, detalhe de sessão, histórico por exercício, comparação, recordes.
 
-**App**
+**App** ✅
 - Lista de treinos anteriores e detalhe da sessão (séries, volume, duração).
 - Histórico do exercício com gráfico de evolução (carga máxima e 1RM estimado) e lista de recordes.
 - Comparação com a sessão anterior da mesma ficha.

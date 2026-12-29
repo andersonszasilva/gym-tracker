@@ -18,6 +18,13 @@ class FakeSessionRepository(var session: SessionDetail? = null) : SessionReposit
 
     override suspend fun current(): Result<SessionDetail?> = failure?.let { Result.failure(it) } ?: Result.success(session)
 
+    /** Treinos já encerrados, consultáveis por [get] e editáveis (F3.9). */
+    val past = mutableListOf<SessionDetail>()
+
+    override suspend fun get(id: String): Result<SessionDetail> = failure?.let { Result.failure(it) }
+        ?: (session?.takeIf { it.id == id } ?: past.find { it.id == id })?.let { Result.success(it) }
+        ?: Result.failure(IllegalStateException("treino $id não existe"))
+
     override suspend fun start(planId: String?): Result<SessionDetail> = startFailure?.let { Result.failure(it) } ?: write {
         SessionDetail("s${nextId++}", planId, if (planId == null) "Treino livre" else "Ficha $planId", "IN_PROGRESS",
             "2026-12-29T10:00:00Z").also { session = it }
@@ -78,9 +85,13 @@ class FakeSessionRepository(var session: SessionDetail? = null) : SessionReposit
         }
     }
 
-    private fun current(id: String) = checkNotNull(session?.takeIf { it.id == id }) { "treino $id não está em andamento" }
+    private fun current(id: String) = checkNotNull(session?.takeIf { it.id == id } ?: past.find { it.id == id }) {
+        "treino $id não existe"
+    }
 
-    private fun save(s: SessionDetail) = s.also { session = it }
+    private fun save(s: SessionDetail) = s.also { saved ->
+        if (past.any { it.id == saved.id }) past.replaceAll { if (it.id == saved.id) saved else it } else session = saved
+    }
 
     private fun mapEntry(id: String, entryId: String, change: (SessionEntry) -> SessionEntry): SessionDetail {
         val s = current(id)

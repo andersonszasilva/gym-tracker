@@ -99,6 +99,14 @@ Detalhes definidos na implementação:
 | F4.5 | **Volume total** por sessão e por período. |
 | F4.6 | **Recordes pessoais (PR)** por exercício: maior carga, maior 1RM estimado, maior volume em uma sessão, maior número de repetições com uma mesma carga. Indicar quando uma série recém-registrada bate um PR. |
 
+Detalhes definidos na implementação:
+- Datas `from`/`to` são dias (`aaaa-mm-dd`, inclusive) no fuso `America/Sao_Paulo`. O histórico de treinos filtra pela data de início; o do exercício, pela de término.
+- O histórico do exercício traz só treinos finalizados em que ele teve séries, em ordem cronológica. Carga máxima e 1RM ignoram aquecimento e séries de 0 repetições; volume e total de repetições ignoram aquecimento.
+- Recordes: em caso de empate vale a primeira vez em que a marca foi atingida. Carga, 1RM e reps por carga consideram só séries com repetições; "reps por carga" traz uma marca por carga distinta, da maior para a menor.
+- Comparação (F4.4): a sessão anterior é a última finalizada **da mesma ficha** iniciada antes desta; treino livre não tem comparação. Exercícios são casados pelo exercício (várias ocorrências somam), e `missing` lista os feitos na anterior e não nesta.
+- No detalhe de um treino passado, a "última vez" de cada exercício considera só treinos anteriores a ele.
+- F4.5: o volume por sessão está no histórico; o volume por período (semana/mês) vem em `/stats/volume` (Fase 5).
+
 ### F5 — Dashboard e estatísticas
 
 | ID | Requisito |
@@ -243,7 +251,7 @@ As operações nos itens devolvem a ficha completa, já na nova ordem. Erros esp
 ### Histórico e dashboard (F4/F5)
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| GET | `/sessions?status=FINISHED&from=&to=&planId=` | Histórico paginado |
+| GET | `/sessions?status=FINISHED&from=&to=&planId=&page=&size=` | Histórico paginado (mais recentes primeiro) |
 | GET | `/sessions/{id}/comparison` | Comparação com a sessão anterior da mesma ficha (F4.4) |
 | GET | `/stats/summary?from=&to=` | Totais: treinos, volume, séries, duração média |
 | GET | `/stats/frequency?granularity=WEEK\|MONTH&from=&to=` | Treinos por período |

@@ -36,9 +36,14 @@ public class ExerciseHistory {
 	 * na ordem), ou nulo. Sessões em que ele entrou mas ficou sem séries são ignoradas.
 	 */
 	public Previous lastPerformance(UUID userId, UUID exerciseId, UUID excludeSessionId) {
+		return lastPerformance(userId, exerciseId, excludeSessionId, null);
+	}
+
+	/** Como {@link #lastPerformance(UUID, UUID, UUID)}, só com sessões iniciadas antes de {@code before} (se dado). */
+	Previous lastPerformance(UUID userId, UUID exerciseId, UUID excludeSessionId, Instant before) {
 		var sessions = em.createQuery("""
 				select ws from WorkoutSession ws
-				where ws.userId = :user and ws.status = :finished and ws.id <> :exclude
+				where ws.userId = :user and ws.status = :finished and ws.id <> :exclude and ws.startedAt < :before
 				  and exists (select 1 from SetLog s join s.sessionExercise se
 				              where se.session = ws and se.exercise.id = :exercise)
 				order by ws.finishedAt desc
@@ -47,6 +52,7 @@ public class ExerciseHistory {
 			.setParameter("finished", SessionStatus.FINISHED)
 			.setParameter("exclude", nonNull(excludeSessionId))
 			.setParameter("exercise", exerciseId)
+			.setParameter("before", before != null ? before : Instant.parse("9999-12-31T00:00:00Z"))
 			.setMaxResults(1)
 			.getResultList();
 		if (sessions.isEmpty()) {

@@ -204,7 +204,8 @@ public class SessionService {
 		for (var entry : session.getExercises()) {
 			UUID exerciseId = entry.getExercise().getId();
 			if (!previous.containsKey(exerciseId)) {
-				previous.put(exerciseId, history.lastPerformance(currentUser.id(), exerciseId, session.getId()));
+				previous.put(exerciseId, history.lastPerformance(currentUser.id(), exerciseId, session.getId(),
+						session.getStartedAt()));
 			}
 		}
 		return SessionDetail.from(session, clock.instant(), previous);

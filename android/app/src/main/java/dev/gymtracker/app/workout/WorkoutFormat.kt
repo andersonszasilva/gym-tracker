@@ -43,3 +43,16 @@ fun recordLabel(code: String): String = when (code) {
     "MAX_REPS_AT_WEIGHT" -> "mais repetições com essa carga"
     else -> code
 }
+
+/** Data com dia da semana ("seg., 28/12/2026") no fuso do aparelho. */
+fun formatLongDate(isoInstant: String, zone: ZoneId = ZoneId.systemDefault()): String =
+    runCatching {
+        DateTimeFormatter.ofPattern("EEE, dd/MM/yyyy", ptBR).format(Instant.parse(isoInstant).atZone(zone))
+    }.getOrDefault("")
+
+/** Diferença com sinal ("+2,5 kg", "−10 kg", "sem mudança"). */
+fun formatDeltaKg(delta: Double): String = when {
+    delta > 0 -> "+${formatKg(delta)} kg"
+    delta < 0 -> "−${formatKg(-delta)} kg"
+    else -> "sem mudança"
+}

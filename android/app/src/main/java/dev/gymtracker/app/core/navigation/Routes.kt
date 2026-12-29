@@ -20,7 +20,12 @@ import kotlinx.serialization.Serializable
 @Serializable data object WorkoutRoute
 /** `entryId` presente = trocar o exercício desse item em vez de adicionar. */
 @Serializable data class SessionPickerRoute(val sessionId: String, val entryId: String? = null)
+/** Grafo da aba Histórico: lista → detalhe do treino. */
+@Serializable data object HistoryGraph
 @Serializable data object HistoryRoute
+@Serializable data class SessionHistoryRoute(val id: String)
+/** Evolução e recordes de um exercício; aberta do histórico e do catálogo. */
+@Serializable data class ExerciseProgressRoute(val exerciseId: String, val name: String = "")
 @Serializable data object DashboardRoute
 @Serializable data object StatusRoute
 
@@ -29,6 +34,6 @@ enum class TopLevelDestination(val label: String, @DrawableRes val icon: Int, va
     EXERCISES("Exercícios", R.drawable.ic_exercises, ExercisesGraph),
     PLANS("Fichas", R.drawable.ic_plans, PlansGraph),
     WORKOUT("Treino", R.drawable.ic_workout, WorkoutGraph),
-    HISTORY("Histórico", R.drawable.ic_history, HistoryRoute),
+    HISTORY("Histórico", R.drawable.ic_history, HistoryGraph),
     DASHBOARD("Dashboard", R.drawable.ic_dashboard, DashboardRoute),
 }

@@ -31,6 +31,9 @@ import dev.gymtracker.app.exercise.list.ExerciseListScreen
 import dev.gymtracker.app.plan.editor.PlanEditorScreen
 import dev.gymtracker.app.plan.list.PlanListScreen
 import dev.gymtracker.app.plan.picker.ExercisePickerScreen
+import dev.gymtracker.app.history.detail.SessionHistoryScreen
+import dev.gymtracker.app.history.list.HistoryListScreen
+import dev.gymtracker.app.history.progress.ExerciseProgressScreen
 import dev.gymtracker.app.status.StatusScreen
 import dev.gymtracker.app.workout.ResumeWorkoutViewModel
 import dev.gymtracker.app.workout.WorkoutScreen
@@ -42,6 +45,7 @@ fun GymTrackerApp() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val openStatus = { navController.navigate(StatusRoute) { launchSingleTop = true } }
+    val openProgress = { id: String, name: String -> navController.navigate(ExerciseProgressRoute(id, name)) }
 
     RequestLocalNetworkAccess()
 
@@ -86,6 +90,7 @@ fun GymTrackerApp() {
                 composable<ExerciseDetailRoute> {
                     ExerciseDetailScreen(
                         onBack = { navController.popBackStack() },
+                        onOpenProgress = openProgress,
                         onEdit = { id -> navController.navigate(ExerciseFormRoute(id)) },
                     )
                 }
@@ -131,7 +136,26 @@ fun GymTrackerApp() {
                     SessionPickerScreen(onDone = { navController.popBackStack() })
                 }
             }
-            composable<HistoryRoute> { PlaceholderScreen("Histórico", "Fase 4", openStatus) }
+            navigation<HistoryGraph>(startDestination = HistoryRoute) {
+                composable<HistoryRoute> {
+                    HistoryListScreen(
+                        onOpenSession = { id -> navController.navigate(SessionHistoryRoute(id)) },
+                        onOpenStatus = openStatus,
+                    )
+                }
+                composable<SessionHistoryRoute> {
+                    SessionHistoryScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenExercise = openProgress,
+                    )
+                }
+            }
+            composable<ExerciseProgressRoute> {
+                ExerciseProgressScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenSession = { id -> navController.navigate(SessionHistoryRoute(id)) },
+                )
+            }
             composable<DashboardRoute> { PlaceholderScreen("Dashboard", "Fase 5", openStatus) }
             composable<StatusRoute> { StatusScreen(onBack = { navController.popBackStack() }) }
         }
