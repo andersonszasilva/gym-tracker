@@ -15,3 +15,7 @@ backend.hcl
 .vscode/
 *.iml
 .DS_Store
+
+# Pacotes Android: levam a senha da API no BuildConfig
+*.apk
+*.aab
