@@ -2,6 +2,14 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: gymtracker-backend
+  annotations:
+    # Rate limit por IP de origem, aplicado no NGINX antes de chegar ao Spring.
+    # Cada 401 custa um bcrypt no backend (100m CPU); scanners já fizeram ~8 req/s.
+    # O IP real chega ao NGINX porque o Service dele usa externalTrafficPolicy: Local.
+    # 5 req/s com burst de 25 (5 x multiplier) cobre as chamadas paralelas do app.
+    nginx.ingress.kubernetes.io/limit-rps: "5"
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: "5"
+    nginx.ingress.kubernetes.io/limit-connections: "10"
 spec:
   ingressClassName: webapprouting.kubernetes.azure.com   # add-on application routing
   rules:

@@ -187,4 +187,5 @@ Se você converter a assinatura para pagamento por uso, o ambiente continua no a
 | Pod em `CrashLoopBackOff` | Secret errado ou banco inacessível | `kubectl -n gymtracker logs deploy/gymtracker-backend --previous`. |
 | Pod `Pending` com `Insufficient cpu` | Os add-ons do AKS reservam ~1,7 das 1,9 vCPU do nó, e o NGINX do ingress vem com 2 réplicas de 500m | O `deploy.sh` já reduz o NGINX para 1 réplica, e o backend reserva só 100m. Para conferir: `kubectl describe node \| sed -n "/Allocated/,/memory/p"`. |
 | App: *CLEARTEXT communication not permitted* | IP da Azure não liberado no network security config | Etapa 8, primeiro item. |
+| API responde 503 em rajadas | Rate limit do ingress: 5 req/s por IP, burst de 25, 10 conexões simultâneas | Esperado para scanners. Se o app esbarrar nisso, ajustar as anotações `limit-*` em `infra/k8s/base/ingress.yaml` e aplicar com `kubectl apply -k infra/k8s/.deploy`. |
 | App: 401 | Usuário/senha do `local.properties` diferentes do Secret | Ler o Secret: `kubectl -n gymtracker get secret gymtracker-api -o jsonpath='{.data.APP_SECURITY_PASSWORD}' \| base64 -d`. |

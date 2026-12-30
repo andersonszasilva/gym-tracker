@@ -67,7 +67,7 @@ Tags em todos os recursos: `project=gymtracker`, `env=dev`, `managed-by=terrafor
 | AKS | 1 node pool system, **1 nó `Standard_D2als_v7`** (2 vCPU / 4 GiB — mínimo aceito para system pool), sem autoscaler, `sku_tier = "Free"`. A série B (`B2s`) não é liberada para AKS em assinaturas de avaliação em Brazil South. |
 | PostgreSQL | `B_Standard_B1ms`, 32 GiB, versão 16, backup 7 dias, sem HA, sem geo-redundância |
 | ACR | Basic, admin user desabilitado |
-| Ingress | Add-on *application routing* (NGINX gerenciado) |
+| Ingress | Add-on *application routing* (NGINX gerenciado), com rate limit por IP: 5 req/s, burst 25, 10 conexões |
 | Monitoramento | Container Insights **desligado** no início (Log Analytics cobra por GB ingerido) |
 
 Recursos do pod backend: `requests: 100m CPU / 512Mi` (os add-ons do AKS reservam quase toda a CPU do nó; o NGINX do ingress roda com 1 réplica), `limits: 1 CPU / 768Mi`, `-XX:MaxRAMPercentage=75`.
