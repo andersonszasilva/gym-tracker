@@ -1,6 +1,6 @@
 # Gym Tracker — Infraestrutura Azure (Development)
 
-> Status: **rascunho v0.1** · Ver também [ESPECIFICACAO.md](ESPECIFICACAO.md) · [DEPLOY.md](DEPLOY.md) (passo a passo)
+> Status: **rascunho v0.1** · Ver também [ESPECIFICACAO.md](ESPECIFICACAO.md) · [DEPLOY.md](DEPLOY.md) (passo a passo) · [arquitetura.drawio](arquitetura.drawio) (diagramas)
 
 ## 1. Decisões
 
